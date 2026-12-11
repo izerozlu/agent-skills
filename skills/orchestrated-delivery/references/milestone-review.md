@@ -66,6 +66,10 @@ Status: `[ ]` not started, `[>]` in progress, `[r]` waiting for user review, `[!
 
 Update the file at each status change, before you do anything else.
 
+## Task tracking
+
+If available, use the agent's task tracking or similar features to keep track of the milestone reviews. Make one task per milestone, and update it at each status change. The review state file stays the source of truth. If the two do not agree, follow the state file.
+
 ## End
 
 When all milestones are approved, give the Phase 4 report. Skip Phase 5, because the user already reviewed every milestone. Ask once if they want a final pass over the whole branch. If yes, follow [human-review.md](human-review.md).
