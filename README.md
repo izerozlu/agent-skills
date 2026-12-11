@@ -13,11 +13,14 @@ prefix.
 | `finalize-feature` | Wrap up a completed feature: document the uncommitted diff under `docs/features/`, then commit everything in logical thematic groups. |
 | `generate-feature-documentation` | Inspect uncommitted changes and write a concise feature-status doc under `docs/features/`, without committing. |
 | `orchestrated-delivery` | Deliver a multi-part feature by orchestrating sub-agents: implement units in parallel in isolated worktrees, review and standards-audit each unit as it lands, fix the important findings, then report. Asks up front how you review: at milestones (small groups of atomic commits), once at the end, or not at all. |
+| `commit-work` | Rules for every git commit, by you or a sub-agent: explicit staging, one logical change per commit, the repo's message format (default `<type>(<topic>): <brief>`), and branch safety. |
+| `cleanup-worktree` | Safely remove a finished feature's local worktree and local branch after the work is pushed or merged. Checks for dirty or unpushed work first, and never touches the remote. |
 
 `finalize-feature` runs a single wrap-up flow (document, then commit in logical
 groups). `generate-feature-documentation` runs only the document step.
 `orchestrated-delivery` is a separate flow for delivering a plan or spec across
-several repos, services, or modules with sub-agents.
+several repos, services, or modules with sub-agents. `commit-work` applies to
+every commit, and `cleanup-worktree` tidies up after the MR/PR is done.
 
 ## Install
 
@@ -47,6 +50,8 @@ invoke them:
 /finalize-feature
 /generate-feature-documentation
 /orchestrated-delivery
+/commit-work
+/cleanup-worktree
 ```
 
 Claude also triggers a skill automatically when your request matches its
@@ -111,6 +116,8 @@ same instructions.
 ```
 agent-skills/
 └── skills/
+    ├── cleanup-worktree/SKILL.md
+    ├── commit-work/SKILL.md
     ├── finalize-feature/SKILL.md
     ├── generate-feature-documentation/SKILL.md
     └── orchestrated-delivery/
