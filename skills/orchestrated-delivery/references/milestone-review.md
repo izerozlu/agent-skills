@@ -19,7 +19,7 @@ The commit rules do not change: atomic commits, the repo's commit format, no pus
 ## Loop per milestone
 
 1. **Implement.** Launch (or continue, with `SendMessage`) the unit's `delivery-worker`. Give it only the current milestone: its scope, the plan slice for it, and the contracts. Tell it to stop and report when this milestone is committed. Continue the same worker for the next milestone, so it keeps its context.
-2. **Agent review.** Run `delivery-reviewer` and `delivery-standards-auditor` in parallel on the milestone's commit range only (`<previous stop commit>..HEAD`), not the whole branch.
+2. **Agent review.** Run `delivery-reviewer` and the audit (`/audit-changes` with the milestone range as scope if available, else `delivery-standards-auditor`) in parallel on the milestone's commit range only (`<previous stop commit>..HEAD`), not the whole branch.
 3. **Fix.** Run a `delivery-worker` in fix mode for blocker and important findings (Phase 3 rules apply). Fixes are new commits in the same milestone.
 4. **Human stop.** Show the user:
    - the unit, the milestone name, and the commit range;

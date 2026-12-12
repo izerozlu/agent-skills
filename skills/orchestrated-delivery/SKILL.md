@@ -24,6 +24,8 @@ Use these predefined agents. Always launch them by `subagent_type`. Do not use `
 - `delivery-reviewer`: Spec + contract-seam review. Read-only.
 - `delivery-standards-auditor`: documented-rule compliance audit. Read-only.
 
+**Audits go through `/audit-changes` if it is available.** For each audit, invoke the `audit-changes` skill with an explicit scope: the unit's absolute worktree path and the range `<base>...<branch>` (or the milestone range). The skill starts `delivery-standards-auditor` with that exact scope. Use its report as the audit result for the unit; do not relay it to the user as a separate message. If the skill is not available, start `delivery-standards-auditor` directly as described below.
+
 Each agent already holds its standing instructions (standards discovery, TDD, verification, git rules, report format, severity scale). Your prompts carry only the **per-unit data** listed in the phases below. Do not repeat the standing instructions in the prompt.
 
 The agent definitions ship with this skill in [agents/](agents/). If an agent type is not available:
@@ -64,7 +66,7 @@ Every prompt carries the unit's **absolute worktree path**, **branch**, and **ba
 | Phase | Agent | Start | Extra prompt data |
 |---|---|---|---|
 | 1 Implement | `delivery-worker` | One per unit, all in one batch | Plan slice; spec (or its path); cross-unit contracts verbatim; the spec's testing decisions and TDD seams, if any; unit notes (e.g. known test commands) |
-| 2 Review | `delivery-reviewer` + `delivery-standards-auditor` | Both per unit, in parallel, as soon as that unit's worker reports | Reviewer only: plan slice; spec; cross-unit contracts; sibling worktree paths; risk areas the worker flagged as guessed |
+| 2 Review | `delivery-reviewer` + audit (`/audit-changes` if available, else `delivery-standards-auditor`) | Both per unit, in parallel, as soon as that unit's worker reports | Reviewer only: plan slice; spec; cross-unit contracts; sibling worktree paths; risk areas the worker flagged as guessed |
 | 3 Fix | `delivery-worker` (fix mode) | One per unit with blocker/important findings | The exact findings to fix, each with file:line, problem, fix, and rule source for audit findings |
 
 - Contract mismatches between units are blockers.
