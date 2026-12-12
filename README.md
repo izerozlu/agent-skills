@@ -12,8 +12,9 @@ prefix.
 |-------|--------------|
 | `finalize-feature` | Wrap up a completed feature: document the uncommitted diff under `docs/features/`, then commit everything in logical thematic groups. |
 | `generate-feature-documentation` | Inspect uncommitted changes and write a concise feature-status doc under `docs/features/`, without committing. |
-| `orchestrated-delivery` | Deliver a multi-part feature by orchestrating sub-agents: implement units in parallel in isolated worktrees, review and standards-audit each unit as it lands, fix the important findings, then report. Asks up front how you review: at milestones (small groups of atomic commits), once at the end, or not at all. |
+| `orchestrated-delivery` | Deliver a multi-part feature by orchestrating sub-agents: implement units in parallel in isolated worktrees, review and standards-audit each unit as it lands (through `audit-changes` if installed), fix the important findings, then report. Asks up front how you review: at milestones (small groups of atomic commits), once at the end, or not at all. |
 | `commit-work` | Rules for every git commit, by you or a sub-agent: explicit staging, one logical change per commit, the repo's message format (default `<type>(<topic>): <brief>`), and branch safety. |
+| `audit-changes` | Audit the latest changes against the repo's own documented standards with the `delivery-standards-auditor` agent. Default scope: uncommitted changes, or if none, the last 24 hours of commits. States the timeframe it audits. You can name another scope (commit, range, branch, timeframe). |
 | `cleanup-worktree` | Safely remove a finished feature's local worktree and local branch after the work is pushed or merged. Checks for dirty or unpushed work first, and never touches the remote. |
 
 `finalize-feature` runs a single wrap-up flow (document, then commit in logical
@@ -51,6 +52,7 @@ invoke them:
 /generate-feature-documentation
 /orchestrated-delivery
 /commit-work
+/audit-changes
 /cleanup-worktree
 ```
 
@@ -107,6 +109,9 @@ cp /path/to/agent-skills/skills/orchestrated-delivery/agents/*.md .claude/agents
 If you installed with `npx skills`, copy them from the installed skill folder
 instead, for example `~/.claude/skills/orchestrated-delivery/agents/`.
 
+`audit-changes` uses `delivery-standards-auditor` too, so install the agents for
+it the same way.
+
 Restart Claude Code so the agents load. If they are missing, the skill offers to
 install them and, for that run, falls back to general-purpose sub-agents with the
 same instructions.
@@ -116,6 +121,7 @@ same instructions.
 ```
 agent-skills/
 └── skills/
+    ├── audit-changes/SKILL.md
     ├── cleanup-worktree/SKILL.md
     ├── commit-work/SKILL.md
     ├── finalize-feature/SKILL.md
