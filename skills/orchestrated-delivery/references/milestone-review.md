@@ -43,6 +43,8 @@ The user can give feedback in a **review file** instead of in chat. The review f
 2. **Fix.** Read the file. Run a fix worker with its comments verbatim. Tell the worker that the review file and its commit are not part of its scope: do not edit, stage, or commit the review file. Fixes are new commits on top.
 3. **Remove it.** After the fixes are in, undo the review commit and remove the review file:
    - Make sure the worktree is clean (`git -C <worktree> status --porcelain` is empty).
+   - Make a backup branch at the current HEAD: `git -C <worktree> branch backup/<branch>-<short-review-commit>`. If this fails, stop and ask the user. Do not overwrite an existing backup. Never push the backup branch. Only the user decides when to delete it.
+   - Show the user the review commit (hash and subject), the backup branch name, and the rebase command below. Ask if you can run it. Do not rebase before the user says yes. If the user says no, leave the history as it is and ask how to continue.
    - Drop only the review commit and keep the fix commits: `git -C <worktree> rebase --onto <review-commit>^ <review-commit>`.
    - Make sure the review file is gone from the worktree and from the branch history of this milestone (`git -C <worktree> log --oneline <from>..HEAD -- <review-file>` is empty).
    - If the rebase has a conflict, run `git -C <worktree> rebase --abort` and ask the user. Do not resolve it yourself.
