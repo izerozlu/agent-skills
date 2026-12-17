@@ -41,16 +41,14 @@ The user can give feedback in a **review file** instead of in chat. The review f
 
 1. **Find it.** At each user feedback step, look at the last commit of the milestone's worktree or branch (`git -C <worktree> show --stat HEAD`). If that commit was made by the user (not by a worker) and only adds or changes a review file (for example `REVIEW.md`), use that file as the user's feedback for this milestone.
 2. **Fix.** Read the file. Run a fix worker with its comments verbatim. Tell the worker that the review file and its commit are not part of its scope: do not edit, stage, or commit the review file. Fixes are new commits on top.
-3. **Remove it.** After the fixes are in, undo the review commit and remove the review file:
+3. **Remove it.** After the fixes are in, remove the review file with a new commit. Keep all existing commits as they are:
    - Make sure the worktree is clean (`git -C <worktree> status --porcelain` is empty).
-   - Make a backup branch at the current HEAD: `git -C <worktree> branch backup/<branch>-<short-review-commit>`. If this fails, stop and ask the user. Do not overwrite an existing backup. Never push the backup branch. Only the user decides when to delete it.
-   - Show the user the review commit (hash and subject), the backup branch name, and the rebase command below. Ask if you can run it. Do not rebase before the user says yes. If the user says no, leave the history as it is and ask how to continue.
-   - Drop only the review commit and keep the fix commits: `git -C <worktree> rebase --onto <review-commit>^ <review-commit>`.
-   - Make sure the review file is gone from the worktree and from the branch history of this milestone (`git -C <worktree> log --oneline <from>..HEAD -- <review-file>` is empty).
-   - If the rebase has a conflict, run `git -C <worktree> rebase --abort` and ask the user. Do not resolve it yourself.
-4. **Report.** Show the new commits as in the human stop. Commit hashes change after the rebase, so update the commit range in the state file.
+   - Run `git -C <worktree> revert --no-commit <review-commit>`, then commit with a message in the repo's format, for example `chore(review): remove review file`.
+   - Make sure the review file is back to its state before the review (`git -C <worktree> diff <review-commit>^ HEAD -- <review-file>` is empty).
+   - If the revert has a conflict, run `git -C <worktree> revert --abort` and ask the user. Do not resolve it yourself.
+4. **Report.** Show the new commits as in the human stop, and update the commit range in the state file. Tell the user that the review commit and its removal commit stay in the branch history.
 
-When the milestone review is done (the user says go), the review file must not exist in the worktree or on the branch. Each milestone gets its own new review file. Never carry a review file over to the next milestone.
+When the milestone review is done (the user says go), the review file must not exist in the worktree or in the latest commit of the branch. Each milestone gets its own new review file. Never carry a review file over to the next milestone.
 
 ## Review state file
 
