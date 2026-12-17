@@ -19,13 +19,13 @@ The commit rules do not change: atomic commits, the repo's commit format, no pus
 ## Loop per milestone
 
 1. **Implement.** Launch (or continue, with `SendMessage`) the unit's `delivery-worker`. Give it only the current milestone: its scope, the plan slice for it, and the contracts. Tell it to stop and report when this milestone is committed. Continue the same worker for the next milestone, so it keeps its context.
-2. **Agent review.** Run `delivery-reviewer` and the audit (`/audit-changes` with the milestone range as scope if available, else `delivery-standards-auditor`) in parallel on the milestone's commit range only (`<previous stop commit>..HEAD`), not the whole branch.
-3. **Fix.** Run a `delivery-worker` in fix mode for blocker and important findings (Phase 3 rules apply). Fixes are new commits in the same milestone.
+2. **Prove, then agent review.** Run `delivery-prover` on the milestone's commit range (Phase 1b rules apply). When you accept its report, run `delivery-reviewer` and the audit (`/audit-changes` with the milestone range as scope if available, else `delivery-standards-auditor`) in parallel on the milestone's commit range only (`<previous stop commit>..HEAD`), not the whole branch.
+3. **Fix.** Run a `delivery-worker` in fix mode for blocker and important findings (Phase 3 rules apply). Fixes are new commits in the same milestone. Run the prover again after each fix, also after fixes from user feedback.
 4. **Human stop.** Show the user:
    - the unit, the milestone name, and the commit range;
    - the commits (hash and subject);
    - a short summary of what changed and why;
-   - the agent review verdict, what was fixed, and the minors that are left;
+   - the prover verdict and the agent review verdict, what was fixed, and the minors that are left;
    - the exact commands to look at it, for example `git -C <worktree> log --oneline <from>..<to>` and `git -C <worktree> diff <from>..<to>`.
 5. **User feedback.** The user says **go**, or gives comments.
    - On comments: run a fix worker with the comments verbatim, then show the new commits. Repeat until the user says go.

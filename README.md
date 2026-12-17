@@ -12,7 +12,7 @@ prefix.
 |-------|--------------|
 | `finalize-feature` | Wrap up a completed feature: document the uncommitted diff under `docs/features/`, then commit everything in logical thematic groups. |
 | `generate-feature-documentation` | Inspect uncommitted changes and write a concise feature-status doc under `docs/features/`, without committing. |
-| `orchestrated-delivery` | Deliver a multi-part feature by orchestrating sub-agents: implement units in parallel in isolated worktrees, review and standards-audit each unit as it lands (through `audit-changes` if installed), fix the important findings, then report. Asks up front how you review: at milestones (small groups of atomic commits), once at the end, or not at all. |
+| `orchestrated-delivery` | Deliver a multi-part feature by orchestrating sub-agents: implement units in parallel in isolated worktrees, run the automated checks with a separate prover agent, review and standards-audit each unit as it lands (through `audit-changes` if installed), fix the important findings, then report. Asks up front how you review: at milestones (small groups of atomic commits), once at the end, or not at all. |
 | `commit-work` | Rules for every git commit, by you or a sub-agent: explicit staging, one logical change per commit, the repo's message format (default `<type>(<topic>): <brief>`), and branch safety. |
 | `audit-changes` | Audit the latest changes against the repo's own documented standards with the `delivery-standards-auditor` agent. Default scope: uncommitted changes, or if none, the last 24 hours of commits. States the timeframe it audits. You can name another scope (commit, range, branch, timeframe). |
 | `cleanup-worktree` | Safely remove a finished feature's local worktree and local branch after the work is pushed or merged. Checks for dirty or unpushed work first, and never touches the remote. |
@@ -90,9 +90,9 @@ cp -R skills/finalize-feature ~/.claude/skills/
 
 ## Sub-agents for orchestrated-delivery
 
-`orchestrated-delivery` uses three Claude Code sub-agents: `delivery-worker`,
-`delivery-reviewer`, and `delivery-standards-auditor`. Their definitions ship
-inside the skill at `skills/orchestrated-delivery/agents/`. The `skills` CLI
+`orchestrated-delivery` uses four Claude Code sub-agents: `delivery-worker`,
+`delivery-prover`, `delivery-reviewer`, and `delivery-standards-auditor`. Their
+definitions ship inside the skill at `skills/orchestrated-delivery/agents/`. The `skills` CLI
 installs the skill folder but does not register the agents, so copy them into an
 agents directory:
 
@@ -128,7 +128,7 @@ agent-skills/
     ├── generate-feature-documentation/SKILL.md
     └── orchestrated-delivery/
         ├── SKILL.md
-        ├── agents/          # delivery-worker, -reviewer, -standards-auditor
+        ├── agents/          # delivery-worker, -prover, -reviewer, -standards-auditor
         └── references/      # human-review.md, milestone-review.md
 ```
 
