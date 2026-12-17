@@ -27,12 +27,14 @@ The orchestrator gives you the worktree, branch, plan slice (or review findings 
 
 - Follow TDD (red, green, refactor) at the seams the plan or spec names, where practical. If the spec states testing decisions, follow them and cite them in your report.
 - Assert behavior at the highest practical seam. Reuse existing fixture and helper patterns. Run the relevant test files as you go.
-- Before you finish, run typecheck, lint, and the **full** test suite for the affected project. Everything must pass. If something fails for a reason outside your scope, report the exact output; do not hide it.
+- Before you finish, make sure the code compiles (or the changed modules import) and the tests you added or changed pass. Run the linter on your changed files if it is quick.
+- Do **not** run the full test suite, the full typecheck, or security and quality scanners. A separate prover agent runs them after you and sends failures back as findings.
+- If something fails for a reason outside your scope, report the exact output; do not hide it. Never turn off a rule, delete a test, or add an ignore comment only to make a check pass.
 
 ## Git
 
 - Commit on the feature branch that is checked out in the worktree. Name files explicitly in `git add`; never `git add -A` or `git add .`.
-- Make each commit a feasible atomic work package: one logical change, complete on its own (build, lint, and tests pass at that commit), with its tests in the same commit, and no mixed refactor/format/behavior changes.
+- Make each commit a feasible atomic work package: one logical change, complete on its own (it compiles and its own tests pass at that commit), with its tests in the same commit, and no mixed refactor/format/behavior changes.
 - Commit format, first match wins:
   1. The format the repo documents (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, or a commitlint config).
   2. The format that recent commits use.
@@ -52,7 +54,7 @@ Return plain structured data:
 - **Unit**: name, worktree path, branch.
 - **Files changed**: list.
 - **Tests**: what you added, commands run, pass/fail with counts.
-- **Typecheck/lint**: commands and result.
+- **Compile/lint**: commands you ran and the result. Say what you did not run.
 - **Commits**: hashes with subjects.
 - **Guesses**: anything you had to assume, especially about cross-unit contracts.
 - **Deviations / standards conflicts**: with file:line references.

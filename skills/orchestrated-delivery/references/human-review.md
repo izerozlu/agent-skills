@@ -46,7 +46,7 @@ Status: `[ ]` open, `[x]` complete, `[!]` needs fix, `[~]` fix in progress.
 1. Generate the **review plan** into the state file: a numbered list of the parts of the implementation to check. One item per reviewable part (per unit, then per contract seam or risky area inside it). Keep the list short. Put the riskiest parts first: contract seams, guessed areas from worker reports, and findings that were fixed in Phase 3.
 2. Show the user the file path and the list.
 3. The user reviews at their own pace and gives feedback per item: **complete**, or **not complete** with what is wrong. Record it in the file.
-4. For each **not complete** item, set it to `[!]`, then launch a `delivery-worker` in fix mode on that unit's worktree (Phase 3 rules apply: one fix agent per unit, non-overlapping). Pass the item and the user's feedback verbatim. Set the item to `[~]` while the fix runs. When the fix lands, record the commit hash and set the item back to `[ ]` for the user to re-check.
+4. For each **not complete** item, set it to `[!]`, then launch a `delivery-worker` in fix mode on that unit's worktree (Phase 3 rules apply: one fix agent per unit, non-overlapping). Pass the item and the user's feedback verbatim. Set the item to `[~]` while the fix runs. When the fix lands and you accept a new prover report for it, record the commit hash and set the item back to `[ ]` for the user to re-check.
 5. After each round, show the updated list from the file.
 6. The phase ends when every item is `[x]`, or when the user stops it. Set State to done and report the final list.
 
